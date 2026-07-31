@@ -1,15 +1,16 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-TW" class="scroll-smooth">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>臺中市政府建設局 - 同仁安心守護小站</title>
-    <!-- 載入 Tailwind CSS 與 GSAP 動畫套件 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>臺中市政府建設局 - 同仁安心守護園地</title>
+    
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
     <style>
         :root {
             --primary-orange: #ffedd5;
@@ -17,253 +18,428 @@
             --warm-pink: #fff1f2;
             --soft-skin: #fffaf5;
         }
-        body {
+
+        /* 避免手機版頁面晃動與溢出 */
+        html, body {
+            width: 100%;
+            max-width: 100vw;
+            overflow-x: hidden;
             font-family: 'Noto Sans TC', sans-serif;
             background-color: var(--soft-skin);
             color: #431407;
-            scroll-behavior: smooth;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
         }
-        
-        /* 基礎不規則有機曲線 (非正方形) */
+
+        /* 有機柔和背景形狀 */
         .organic-shape { border-radius: 60% 40% 70% 30% / 40% 50% 60% 50%; }
         .organic-shape-alt { border-radius: 30% 70% 40% 60% / 50% 30% 70% 50%; }
-        
-        /* 靜止泡泡風格容器 (已移除飄動動畫，僅保留懸停微浮) */
-        .bubble {
-            box-shadow: 0 15px 35px -10px rgba(0,0,0,0.05);
-            position: relative;
-            overflow: hidden;
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .bubble:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 25px 50px -12px rgba(251, 146, 60, 0.15);
-        }
-
-        /* EAP 主泡泡：加大內距並調整邊界，確保不切字 */
-        .eap-main-bubble {
-            border-radius: 45px 25px 55px 35px; 
-            background: linear-gradient(135deg, #fb923c 0%, #f97316 100%);
-            padding: 3rem 2.5rem;
-        }
-
-        /* 次要泡泡造型 */
-        .secondary-bubble {
-            border-radius: 40px 60px 35px 55px;
-            background: white;
-            padding: 2.25rem 2rem;
-            border: 2px solid #fff7ed;
-        }
-
-        .glass-card {
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(12px);
-            border: 2px solid rgba(251, 146, 60, 0.1);
-            border-radius: 30px;
-            transition: all 0.4s ease;
-        }
 
         .blob-bg {
             position: absolute;
+            pointer-events: none;
             z-index: -1;
-            filter: blur(80px);
-            opacity: 0.5;
+            filter: blur(60px);
+            opacity: 0.45;
         }
 
+        /* 柔和泡泡卡片效果 */
+        .bubble-card {
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 10px 30px -5px rgba(251, 146, 60, 0.08);
+            border: 1.5px solid #fff7ed;
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+            will-change: transform;
+        }
+
+        @media (min-width: 768px) {
+            .bubble-card:hover {
+                transform: translateY(-6px);
+                box-shadow: 0 20px 40px -10px rgba(251, 146, 60, 0.18);
+            }
+        }
+
+        /* EAP 主泡泡漸層 */
+        .eap-main-bubble {
+            border-radius: 36px;
+            background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(10px);
+            border: 1.5px solid rgba(251, 146, 60, 0.12);
+            border-radius: 28px;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        @media (min-width: 768px) {
+            .glass-card:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 15px 30px -8px rgba(251, 146, 60, 0.15);
+            }
+        }
+
+        /* 動畫揭露預設隱藏 */
         .gsap-reveal { opacity: 0; }
+
+        .hamburger-line {
+            width: 22px;
+            height: 2.5px;
+            background-color: #431407;
+            border-radius: 2px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-origin: center;
+        }
+
+        /* 漢堡選單轉變動畫 */
+        #menu-btn.open .hamburger-line:nth-child(1) {
+            transform: translateY(7px) rotate(45deg);
+        }
+        #menu-btn.open .hamburger-line:nth-child(2) {
+            opacity: 0;
+            transform: translateX(-10px);
+        }
+        #menu-btn.open .hamburger-line:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg);
+        }
+
+        #mobile-menu {
+            transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+        #mobile-menu.open {
+            max-height: 360px;
+            opacity: 1;
+        }
+
+        @keyframes heartPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.12); }
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { transform: scale(0.92); opacity: 0.5; }
+            50% { transform: scale(1.12); opacity: 0.85; }
+        }
+
+        .animated-heart {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: heartPulse 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+        .animated-glow {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: glowPulse 2.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
     </style>
 </head>
-<body class="overflow-x-hidden">
+<body class="relative">
 
-    <!-- 背景大型有機色塊裝飾 -->
-    <div class="blob-bg w-[600px] h-[600px] bg-orange-200 organic-shape -top-20 -left-40"></div>
-    <div class="blob-bg w-[500px] h-[500px] bg-pink-100 organic-shape-alt -bottom-20 -right-20"></div>
+    <div class="blob-bg w-[320px] h-[320px] sm:w-[500px] sm:h-[500px] bg-orange-200 organic-shape -top-10 -left-20"></div>
+    <div class="blob-bg w-[280px] h-[280px] sm:w-[450px] sm:h-[450px] bg-pink-200 organic-shape-alt top-[40%] -right-20"></div>
 
-    <!-- 導航列 -->
-    <nav id="navbar" class="fixed w-full z-50 bg-white/70 backdrop-blur-md border-b border-orange-100">
-        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-            <div class="flex items-center space-x-3">
-                <!-- 直接嵌入的 Logo 圖標 -->
-                <svg width="40" height="40" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" class="drop-shadow-md">
-                    <path d="M50 20 C30 20 20 40 20 60 C20 80 40 90 50 90 C60 90 80 80 80 60 C80 40 70 20 50 20 Z" fill="#fb923c" />
-                    <path d="M50 35 L50 65 M35 55 L65 55" stroke="white" stroke-width="8" stroke-linecap="round" />
-                </svg>
-                <span class="font-black text-xl text-orange-950 tracking-tight">安心守護小站</span>
+    <nav id="navbar" class="fixed top-0 left-0 w-full z-50 bg-white/85 backdrop-blur-md border-b border-orange-100 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex justify-between items-center">
+            <!-- 品牌標誌與圖示 -->
+            <a href="#" class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-orange-500 rounded-2xl flex items-center justify-center text-white shadow-md shadow-orange-200 shrink-0">
+                    <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </div>
+                <span class="font-black text-base sm:text-lg lg:text-xl text-orange-950 tracking-tight">臺中市政府建設局同仁的安心守護園地</span>
+            </a>
+
+            <!-- 桌機選單 -->
+            <div class="hidden md:flex items-center space-x-8 font-bold text-orange-900/80">
+                <a href="#psychology" class="hover:text-orange-600 transition-colors">我想找人談談</a>
+                <a href="#medical" class="hover:text-orange-600 transition-colors">我需要醫療照護</a>
+                <a href="#appeal" class="hover:text-orange-600 transition-colors">我要申訴</a>
+                <a href="#contact" class="text-orange-600 border-2 border-orange-500 px-5 py-2 rounded-full hover:bg-orange-500 hover:text-white transition-all shadow-sm">聯繫窗口</a>
             </div>
-            <div class="hidden md:flex space-x-8 font-bold text-orange-900/80">
-                <a href="#psychology" class="hover:text-orange-600 transition-colors">心理資源</a>
-                <a href="#medical" class="hover:text-orange-600 transition-colors">醫療照護</a>
-                <a href="#appeal" class="hover:text-orange-600 transition-colors">申訴管道</a>
-                <a href="#contact" class="text-orange-600 border-2 border-orange-600 px-5 py-2 rounded-full hover:bg-orange-600 hover:text-white transition-all">聯繫窗口</a>
+
+            <!-- 手機版漢堡按鈕 -->
+            <button id="menu-btn" aria-label="切換導覽選單" aria-expanded="false" class="md:hidden p-2.5 rounded-xl hover:bg-orange-100/60 active:scale-95 transition-all focus:outline-none flex flex-col justify-center items-center space-y-[4.5px]">
+                <span class="hamburger-line"></span>
+                <span class="hamburger-line"></span>
+                <span class="hamburger-line"></span>
+            </button>
+        </div>
+
+        <!-- 手機版展開選單 -->
+        <div id="mobile-menu" class="md:hidden bg-white/95 backdrop-blur-md border-b border-orange-100 px-6 shadow-lg">
+            <div class="flex flex-col space-y-4 py-5 font-bold text-orange-900">
+                <a href="#psychology" class="mobile-link py-2 border-b border-orange-50 hover:text-orange-600 transition-colors flex items-center justify-between">
+                    <span>心理資源：專業諮商</span>
+                    <i class="fas fa-chevron-right text-xs text-orange-300"></i>
+                </a>
+                <a href="#medical" class="mobile-link py-2 border-b border-orange-50 hover:text-orange-600 transition-colors flex items-center justify-between">
+                    <span>醫療資源：健康照護</span>
+                    <i class="fas fa-chevron-right text-xs text-orange-300"></i>
+                </a>
+                <a href="#appeal" class="mobile-link py-2 border-b border-orange-50 hover:text-orange-600 transition-colors flex items-center justify-between">
+                    <span>申訴管道：申訴直通車</span>
+                    <i class="fas fa-chevron-right text-xs text-orange-300"></i>
+                </a>
+                <a href="#contact" class="mobile-link inline-block text-center bg-orange-500 hover:bg-orange-600 text-white py-3 rounded-xl shadow-md transition-all mt-2">聯繫專屬窗口</a>
             </div>
         </div>
     </nav>
 
-    <!-- 英雄區塊 (Hero) -->
-    <header class="relative pt-40 pb-20 px-6">
-        <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center gap-12">
-            <div class="md:w-3/5 text-center md:text-left">
-                <span class="inline-block px-4 py-2 bg-orange-100 text-orange-600 rounded-lg font-black text-sm mb-6">建設局同仁專屬空間</span>
-                <h1 class="text-5xl md:text-7xl font-black text-orange-950 mb-8 leading-tight">
-                    您的感受，<br><span class="text-orange-500">值得被溫柔對待。</span>
+    <header class="relative pt-32 sm:pt-44 pb-16 sm:pb-28 px-4 sm:px-6 max-w-7xl mx-auto border-b border-orange-100/50 mb-6 sm:mb-12">
+        <div class="flex flex-col md:flex-row items-center justify-between gap-8 md:gap-12">
+            
+            <!-- 主標題與引言 -->
+            <div class="w-full md:w-7/12 text-center md:text-left">
+                <span class="inline-flex items-center gap-2 px-4 py-1.5 bg-orange-100/80 text-orange-700 rounded-full font-black text-xs sm:text-sm mb-4 sm:mb-6 border border-orange-200">
+                    <i class="fas fa-shield-heart text-orange-500"></i> 建設局同仁專屬安心空間
+                </span>
+                <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-orange-950 leading-tight sm:leading-tight mb-4 sm:mb-6">
+                    您的感受，<br><span class="text-orange-500 underline decoration-orange-200 underline-offset-8">值得被好好傾聽。</span>
                 </h1>
-                <p class="text-xl text-orange-900/60 leading-relaxed font-medium">
-                    在職場中遭遇性騷擾或霸凌時請記得：您並不孤單。我們提供安全環境，隨時陪伴您。
+                <p class="text-base sm:text-xl text-orange-900/70 font-medium leading-relaxed max-w-2xl mx-auto md:mx-0 mb-6 sm:mb-8">
+                    在職場中遭遇性騷擾或霸凌時請記得：您並不孤單。<br class="hidden sm:inline">我們提供最安全的環境，隨時溫暖陪伴您。
                 </p>
-            </div>
-            <div class="md:w-2/5 flex justify-center">
-                <!-- 直接嵌入的首頁暖心插圖 -->
-                <div class="w-64 h-64 md:w-80 md:h-80 bg-orange-200 organic-shape flex items-center justify-center shadow-inner overflow-hidden">
-                    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full p-6">
-                        <circle cx="100" cy="100" r="85" fill="#fff" opacity="0.8" />
-                        <path d="M100 50 C60 50 50 90 50 115 C50 140 75 160 100 160 C125 160 150 140 150 115 C150 90 140 50 100 50 Z" fill="#fb923c" />
-                        <path d="M70 110 Q100 80 130 110" stroke="white" stroke-width="8" fill="none" stroke-linecap="round" />
-                        <circle cx="80" cy="130" r="10" fill="white" />
-                        <circle cx="120" cy="130" r="10" fill="white" />
-                    </svg>
+                <div class="flex flex-wrap gap-3 justify-center md:justify-start">
+                    <a href="#psychology" class="bg-orange-500 hover:bg-orange-600 text-white font-black px-6 py-3.5 rounded-2xl shadow-lg shadow-orange-500/20 transition-all flex items-center gap-2 text-sm sm:text-base">
+                        <i class="fas fa-hand-holding-heart"></i> 尋求協助
+                    </a>
+                    <a href="#appeal" class="bg-orange-50 hover:bg-orange-100 text-orange-800 font-bold px-6 py-3.5 rounded-2xl border border-orange-200 transition-all text-sm sm:text-base">
+                        瞭解申訴保障
+                    </a>
                 </div>
             </div>
+
+            <!-- 手繪溫暖風格向量插圖 -->
+            <div class="w-full md:w-5/12 flex justify-center items-center mt-4 md:mt-0">
+                <div class="relative w-full max-w-[320px] sm:max-w-[420px] aspect-square flex items-center justify-center p-2">
+                    
+                    <svg viewBox="0 0 500 500" class="w-full h-full drop-shadow-md" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="warmBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fff7ed"/>
+                                <stop offset="100%" stop-color="#ffedd5"/>
+                            </linearGradient>
+                            <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fb923c"/>
+                                <stop offset="100%" stop-color="#f97316"/>
+                            </linearGradient>
+                        </defs>
+
+                        <!-- 有機背景底塊 -->
+                        <path d="M 120 70 Q 250 20 380 90 Q 480 180 430 320 Q 380 450 220 440 Q 70 420 60 280 Q 50 140 120 70 Z" fill="url(#warmBg)" stroke="#fed7aa" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                        
+                        <!-- 背景點綴綠葉 -->
+                        <path d="M 380 140 Q 420 110 430 70 Q 390 80 370 120 Q 350 160 380 140 Z" fill="#bbf7d0" opacity="0.8"/>
+                        <path d="M 375 115 Q 400 95 410 75" stroke="#16a34a" stroke-width="3" stroke-linecap="round" fill="none"/>
+
+                        <!-- 裝飾小心形 -->
+                        <path d="M 130 140 C 130 125 115 115 100 130 C 85 115 70 125 70 140 C 70 160 100 180 100 180 C 100 180 130 160 130 140 Z" fill="#f43f5e" opacity="0.6"/>
+                        <path d="M 400 280 C 400 270 390 263 380 273 C 370 263 360 270 360 280 C 360 293 380 307 380 307 C 380 307 400 293 400 280 Z" fill="#fb923c" opacity="0.7"/>
+
+                        <!-- 呼吸動態光暈與愛心 -->
+                        <circle cx="250" cy="220" r="95" fill="#fef3c7" opacity="0.65" class="animated-glow"/>
+                        
+                        <g class="animated-heart">
+                            <path d="M 250 270 C 250 270 170 200 170 150 C 170 115 200 90 230 90 C 242 90 250 100 250 100 C 250 100 258 90 270 90 C 300 90 330 115 330 150 C 330 200 250 270 250 270 Z" fill="url(#heartGrad)" stroke="#ea580c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M 195 130 Q 210 110 230 110" stroke="#ffedd5" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.8"/>
+                        </g>
+
+                        <!-- 守護的雙手 -->
+                        <path d="M 80 400 C 130 380 180 350 220 310 C 235 295 245 270 235 260 C 225 250 210 265 195 280 C 160 315 120 340 70 360" fill="none" stroke="#c2410c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M 220 262 C 210 275 190 290 175 300" stroke="#c2410c" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        
+                        <path d="M 420 400 C 370 380 320 350 280 310 C 265 295 255 270 265 260 C 275 250 290 265 305 280 C 340 315 380 340 430 360" fill="none" stroke="#c2410c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M 280 262 C 290 275 310 290 325 300" stroke="#c2410c" stroke-width="4" stroke-linecap="round" fill="none"/>
+
+                        <!-- 掌中萌芽小樹葉 -->
+                        <path d="M 250 255 Q 250 225 250 210" stroke="#15803d" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <path d="M 250 225 Q 230 210 225 195 Q 240 195 250 225 Z" fill="#4ade80" stroke="#15803d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M 250 220 Q 270 205 275 190 Q 260 190 250 220 Z" fill="#86efac" stroke="#15803d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+                        <!-- 星光效果 -->
+                        <g stroke="#f59e0b" stroke-width="3" stroke-linecap="round">
+                            <line x1="150" y1="210" x2="150" y2="225"/>
+                            <line x1="142.5" y1="217.5" x2="157.5" y2="217.5"/>
+                            <line x1="350" y1="180" x2="350" y2="195"/>
+                            <line x1="342.5" y1="187.5" x2="357.5" y2="187.5"/>
+                        </g>
+                    </svg>
+
+                </div>
+            </div>
+
         </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-6 space-y-32 pb-40">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 space-y-32 sm:space-y-48 pb-32 sm:pb-44">
 
-        <!-- 心理資源區塊 -->
-        <section id="psychology" class="pt-12 scroll-mt-32 gsap-reveal">
-            <div class="text-center mb-16">
-                <h2 class="text-4xl font-black text-orange-950">心理資源：專業傾聽</h2>
-                <div class="w-20 h-1.5 bg-orange-500 mx-auto mt-4 rounded-full"></div>
+        <section id="psychology" class="scroll-mt-32 gsap-reveal">
+            <div class="text-center mb-12 sm:mb-20">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 mx-auto mb-3 bg-orange-100/80 rounded-2xl flex items-center justify-center text-orange-500 text-2xl sm:text-3xl shadow-sm">
+                    <i class="fas fa-heart"></i>
+                </div>
+                <h2 class="text-2xl sm:text-4xl font-black text-orange-950">心理資源：專業諮商與陪伴</h2>
+                <div class="w-16 h-1.5 bg-orange-500 mx-auto mt-3 mb-3 rounded-full"></div>
+                <p class="text-orange-900/60 font-bold text-sm sm:text-base">透過與專業心理諮商師的談話，找到當下被接住的安全感。</p>
             </div>
             
-            <div class="flex flex-col lg:flex-row gap-8 items-stretch">
-                <!-- EAP 主泡泡 (已修正文字溢出與新增網站按鈕) -->
-                <div class="w-full lg:w-5/12 bubble eap-main-bubble text-white shadow-xl flex flex-col justify-between">
+            <div class="flex flex-col lg:flex-row gap-6 sm:gap-8 items-stretch">
+                <!-- EAP 主卡片 -->
+                <div class="w-full lg:w-5/12 bubble-card eap-main-bubble text-white p-6 sm:p-10 shadow-lg flex flex-col justify-between">
                     <div>
-                        <h3 class="text-3xl font-black mb-8 flex items-center">
-                            <i class="fas fa-shield-alt mr-3"></i> 員工協助方案 (EAP)
-                        </h3>
-                        <ul class="space-y-5 mb-10 text-lg font-bold">
-                            <li class="flex items-center"><i class="fas fa-check-circle mr-3 text-orange-200"></i>專業諮商服務</li>
-                            <li class="flex items-center"><i class="fas fa-check-circle mr-3 text-orange-200"></i>法律諮詢支援</li>
-                            <li class="flex items-center"><i class="fas fa-check-circle mr-3 text-orange-200"></i>財務管理建議</li>
-                            <li class="flex items-center"><i class="fas fa-check-circle mr-3 text-orange-200"></i>健康/管理顧問</li>
+                        <div class="flex items-center space-x-3 mb-6">
+                            <div class="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center text-2xl">
+                                <i class="fas fa-shield-heart"></i>
+                            </div>
+                            <h3 class="text-2xl sm:text-3xl font-black">員工協助方案 (EAP)</h3>
+                        </div>
+                        <ul class="space-y-3.5 mb-8 text-base sm:text-lg font-bold">
+                            <li class="flex items-center"><i class="fas fa-check-circle mr-3 text-orange-200"></i>專業心理諮商服務</li>
+                            <li class="flex items-center"><i class="fas fa-check-circle mr-3 text-orange-200"></i>專業法律諮詢支援</li>
+                            <li class="flex items-center"><i class="fas fa-check-circle mr-3 text-orange-200"></i>財務管理問題建議</li>
+                            <li class="flex items-center"><i class="fas fa-check-circle mr-3 text-orange-200"></i>健康與管理顧問</li>
                         </ul>
-                        <div class="bg-white/20 p-6 rounded-2xl mb-10 border border-white/10">
-                            <p class="text-sm font-bold opacity-80 mb-1">年度服務額度</p>
-                            <p class="text-3xl font-black">免費諮詢 3 次</p>
+                        <div class="bg-white/20 p-5 rounded-2xl mb-8 border border-white/15">
+                            <p class="text-xs sm:text-sm font-bold opacity-85 mb-1">年度專屬服務額度</p>
+                            <p class="text-2xl sm:text-3xl font-black">免費諮詢 3 次</p>
                         </div>
                     </div>
-                    <!-- 員工協助方案網站連結按鈕 -->
-                    <a href="https://www.taichung.gov.tw/1191416/" target="_blank" class="w-full bg-white text-orange-600 py-4 px-6 rounded-2xl font-black text-center hover:bg-orange-50 transition-all shadow-lg flex items-center justify-center gap-2">
-                        <i class="fas fa-external-link-alt"></i> 員工協助方案網站
+                    <a href="https://www.taichung.gov.tw/1191416/" target="_blank" class="w-full bg-white text-orange-600 py-3.5 px-6 rounded-xl font-black text-center hover:bg-orange-50 transition-all shadow-md flex items-center justify-center gap-2 text-sm sm:text-base">
+                        <i class="fas fa-external-link-alt"></i> 前往員工協助方案專區
                     </a>
                 </div>
 
-                <!-- 右側四個靜止資訊泡泡 -->
-                <div class="w-full lg:w-7/12 grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <!-- 專線 -->
-                    <div class="bubble secondary-bubble flex flex-col items-center text-center">
-                        <div class="w-14 h-14 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center text-xl mb-4">
+                <!-- 四大求助管道卡片 -->
+                <div class="w-full lg:w-7/12 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+                    <!-- 電話專線 -->
+                    <div class="bubble-card p-6 flex flex-col items-center text-center">
+                        <div class="w-12 h-12 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center text-xl mb-3">
                             <i class="fas fa-phone"></i>
                         </div>
-                        <h4 class="font-black text-orange-950 mb-1">專線電話諮詢</h4>
-                        <p class="text-2xl font-black text-orange-600 mb-2">0800-028885</p>
-                        <p class="text-xs text-gray-400 font-bold leading-relaxed">專業機構即時受理初步評估</p>
+                        <h4 class="font-black text-orange-950 text-base sm:text-lg mb-1">專線電話諮詢</h4>
+                        <p class="text-xl sm:text-2xl font-black text-orange-600 mb-2">0800-028885</p>
+                        <p class="text-xs text-gray-400 font-bold">專業機構即時受理初步評估</p>
                     </div>
 
-                    <!-- 預約 (已加入預約專屬表單連結) -->
-                    <div class="bubble secondary-bubble bg-blue-50 border-blue-100 flex flex-col items-center text-center">
-                        <div class="w-14 h-14 bg-blue-500 text-white rounded-full flex items-center justify-center text-xl mb-4">
+                    <!-- 線上預約 -->
+                    <div class="bubble-card bg-blue-50/50 border-blue-100 p-6 flex flex-col items-center text-center">
+                        <div class="w-12 h-12 bg-blue-500 text-white rounded-full flex items-center justify-center text-xl mb-3">
                             <i class="fas fa-laptop"></i>
                         </div>
-                        <h4 class="font-black text-blue-900 mb-5">線上平台申請</h4>
-                        <a href="https://docs.google.com/forms/d/e/1FAIpQLSc0sYeQVtXC34jx9avL7-ZQy-5zlTjzfpk3HExAvjhJvmpHsA/viewform" target="_blank" class="w-full max-w-[180px] bg-blue-600 text-white py-3 rounded-full font-black text-sm hover:bg-blue-700 transition-all shadow-md">
+                        <h4 class="font-black text-blue-950 text-base sm:text-lg mb-4">線上平台申請</h4>
+                        <a href="https://docs.google.com/forms/d/e/1FAIpQLSc0sYeQVtXC34jx9avL7-ZQy-5zlTjzfpk3HExAvjhJvmpHsA/viewform" target="_blank" class="w-full max-w-[160px] bg-blue-600 text-white py-2.5 rounded-full font-black text-sm hover:bg-blue-700 transition-all shadow-sm">
                             前往預約
                         </a>
                     </div>
 
-                    <!-- 電子郵件 -->
-                    <div class="bubble secondary-bubble bg-pink-50 border-pink-100 flex flex-col items-center text-center">
-                        <div class="w-14 h-14 bg-pink-500 text-white rounded-full flex items-center justify-center text-xl mb-4">
+                    <!-- 信箱 -->
+                    <div class="bubble-card bg-pink-50/50 border-pink-100 p-6 flex flex-col items-center text-center">
+                        <div class="w-12 h-12 bg-pink-500 text-white rounded-full flex items-center justify-center text-xl mb-3">
                             <i class="fas fa-envelope"></i>
                         </div>
-                        <h4 class="font-black text-pink-900 mb-2">電子郵件申請</h4>
-                        <p class="text-sm font-bold text-pink-600 break-all px-2">realizingcounseling<br>@gmail.com</p>
+                        <h4 class="font-black text-pink-950 text-base sm:text-lg mb-2">電子郵件申請</h4>
+                        <a href="mailto:realizingcounseling@gmail.com" class="text-xs sm:text-sm font-bold text-pink-600 hover:text-pink-800 transition-colors break-all px-2 block">realizingcounseling<br>@gmail.com</a>
                     </div>
 
                     <!-- 人事窗口 -->
-                    <div class="bubble secondary-bubble bg-emerald-50 border-emerald-100 flex flex-col items-center text-center">
-                        <div class="w-14 h-14 bg-emerald-500 text-white rounded-full flex items-center justify-center text-xl mb-4">
-                            <i class="fas fa-user-friends"></i>
+                    <div class="bubble-card bg-emerald-50/50 border-emerald-100 p-6 flex flex-col items-center text-center">
+                        <div class="w-12 h-12 bg-emerald-500 text-white rounded-full flex items-center justify-center text-xl mb-3">
+                            <i class="fas fa-user-shield"></i>
                         </div>
-                        <h4 class="font-black text-emerald-900 mb-2">人事單位求助</h4>
-                        <p class="text-xs text-emerald-700 font-medium leading-relaxed px-4">聯繫人事室專屬窗口<br>由本府人事處媒合服務</p>
+                        <h4 class="font-black text-emerald-950 text-base sm:text-lg mb-1">人事單位求助</h4>
+                        <p class="text-xs text-emerald-700 font-medium leading-relaxed mt-1">聯繫人事室專屬窗口<br>由本府人事處媒合專業服務</p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- 醫療資源區塊 -->
         <section id="medical" class="scroll-mt-32 gsap-reveal">
-            <div class="flex flex-col md:flex-row justify-between items-center mb-12 gap-4">
-                <h2 class="text-4xl font-black text-orange-950">醫療資源：健康照護</h2>
-                <p class="text-orange-900/50 font-bold">幫助您穩定生理與心理狀態</p>
+            <div class="text-center mb-12 sm:mb-20">
+                <div class="w-14 h-14 sm:w-16 sm:h-16 mx-auto mb-3 flex items-center justify-center">
+                    <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-sm" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="50" cy="50" r="44" fill="#fff7ed" stroke="#fed7aa" stroke-width="2.5"/>
+                        <path d="M 42 22 H 58 V 42 H 78 V 58 H 58 V 78 H 42 V 58 H 22 V 42 H 42 Z" fill="#ffedd5" stroke="#fb923c" stroke-width="2.5" stroke-linejoin="round"/>
+                        <path d="M 50 56 C 50 56 40 48 40 42 C 40 37 44 34 47 34 C 49 34 50 36 50 36 C 50 36 51 34 53 34 C 56 34 60 37 60 42 C 60 48 50 56 50 56 Z" fill="#f43f5e"/>
+                        <path d="M 62 26 Q 72 20 70 32 Z" fill="#86efac" stroke="#15803d" stroke-width="1.5"/>
+                    </svg>
+                </div>
+                <h2 class="text-2xl sm:text-4xl font-black text-orange-950">醫療資源：健康照護</h2>
+                <div class="w-16 h-1.5 bg-orange-500 mx-auto mt-3 mb-3 rounded-full"></div>
+                <p class="text-orange-900/60 font-bold text-sm sm:text-base">運用我們的特約醫療資源，照顧好自己，安定生理與情緒狀態。</p>
             </div>
             
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <a href="https://www.personnel.taichung.gov.tw/3176398/post" target="_blank" class="glass-card p-8 group hover:border-orange-500">
-                    <div class="w-16 h-16 bg-orange-100 text-orange-500 rounded-2xl flex items-center justify-center text-2xl mb-6 group-hover:bg-orange-500 group-hover:text-white transition-all">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                <!-- 特約醫院 -->
+                <a href="https://www.personnel.taichung.gov.tw/3176398/post" target="_blank" class="glass-card p-6 sm:p-8 block group border-2 border-orange-400 hover:bg-orange-500 transition-all duration-300">
+                    <div class="w-14 h-14 bg-orange-100 text-orange-600 rounded-2xl flex items-center justify-center text-2xl mb-5 group-hover:bg-white group-hover:text-orange-600 transition-all">
                         <i class="fas fa-hospital-user"></i>
                     </div>
-                    <h4 class="font-black text-xl mb-2">特約醫院</h4>
-                    <p class="text-sm text-gray-500 font-medium leading-relaxed">提供專業身心診斷與生理醫療建議</p>
+                    <h4 class="font-black text-lg sm:text-xl text-orange-950 group-hover:text-white transition-colors mb-2">特約醫院</h4>
+                    <p class="text-xs sm:text-sm text-gray-500 group-hover:text-orange-50 transition-colors font-medium leading-relaxed">提供專業身心科診斷與生理醫療諮詢建議</p>
                 </a>
 
-                <a href="https://www.health.taichung.gov.tw/26198/26327/26844/2981208/2981209/3042411" target="_blank" class="glass-card p-8 group hover:border-pink-500">
-                    <div class="w-16 h-16 bg-pink-100 text-pink-500 rounded-2xl flex items-center justify-center text-2xl mb-6 group-hover:bg-pink-500 group-hover:text-white transition-all">
+                <!-- 心衛中心 -->
+                <a href="https://www.health.taichung.gov.tw/26198/26327/26844/2981208/2981209/3042411" target="_blank" class="glass-card p-6 sm:p-8 block group border-2 border-pink-400 hover:bg-pink-500 transition-all duration-300">
+                    <div class="w-14 h-14 bg-pink-100 text-pink-600 rounded-2xl flex items-center justify-center text-2xl mb-5 group-hover:bg-white group-hover:text-pink-600 transition-all">
                         <i class="fas fa-brain"></i>
                     </div>
-                    <h4 class="font-black text-xl mb-2">心衛中心</h4>
-                    <p class="text-sm text-gray-500 font-medium leading-relaxed">在地心理支持服務與轉介輔導機制</p>
+                    <h4 class="font-black text-lg sm:text-xl text-pink-950 group-hover:text-white transition-colors mb-2">心衛中心</h4>
+                    <p class="text-xs sm:text-sm text-gray-500 group-hover:text-pink-50 transition-colors font-medium leading-relaxed">在地社區心理衛生支持與轉介輔導機制</p>
                 </a>
 
-                <div class="glass-card p-8 bg-orange-600 text-white border-none shadow-lg">
-                    <h4 class="font-black text-xl mb-6 flex items-center"><i class="fas fa-phone-alt mr-2"></i> 緊急專線</h4>
-                    <div class="space-y-4 font-bold">
-                        <div class="flex justify-between items-center border-b border-white/20 pb-2"><span>生命線</span><span class="text-xl">1995</span></div>
-                        <div class="flex justify-between items-center"><span>安心專線</span><span class="text-xl">1925</span></div>
+                <!-- 緊急專線 -->
+                <div class="glass-card p-6 sm:p-8 bg-orange-600 text-white border-none shadow-md">
+                    <h4 class="font-black text-lg sm:text-xl mb-4 flex items-center"><i class="fas fa-phone-alt mr-2"></i> 緊急諮詢專線</h4>
+                    <div class="space-y-3 font-bold text-sm sm:text-base">
+                        <div class="flex justify-between items-center border-b border-white/20 pb-2"><span>生命線</span><span class="text-lg">1995</span></div>
+                        <div class="flex justify-between items-center"><span>安心專線</span><span class="text-lg">1925</span></div>
                     </div>
                 </div>
 
-                <div class="glass-card p-8 bg-pink-600 text-white border-none shadow-lg">
-                    <h4 class="font-black text-xl mb-2">張老師專線</h4>
-                    <p class="text-sm opacity-80 mb-4">陪伴您渡過每一個情緒出口</p>
-                    <p class="text-4xl font-black">1980</p>
+                <!-- 張老師專線 -->
+                <div class="glass-card p-6 sm:p-8 bg-pink-600 text-white border-none shadow-md">
+                    <h4 class="font-black text-lg sm:text-xl mb-1">張老師專線</h4>
+                    <p class="text-xs opacity-80 mb-4">傾聽並陪伴您渡過低潮</p>
+                    <p class="text-3xl sm:text-4xl font-black">1980</p>
                 </div>
             </div>
         </section>
 
-        <!-- 申訴直通車 -->
         <section id="appeal" class="scroll-mt-32 gsap-reveal">
-            <div class="bg-white rounded-[50px] p-10 md:p-20 shadow-xl border border-orange-50 overflow-hidden relative">
-                <div class="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <div class="bg-white rounded-3xl sm:rounded-[40px] p-8 sm:p-16 md:p-20 shadow-lg border border-orange-100 relative overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
                     <div>
-                        <h2 class="text-5xl font-black text-orange-950 mb-8">申訴直通車</h2>
-                        <p class="text-xl text-orange-900/60 font-medium leading-relaxed mb-10">
-                            我們設有完善的調查機制，確保您的聲音被聽見，並嚴格隱匿當事人姓名與隱私。
+                        <div class="w-14 h-14 sm:w-16 sm:h-16 mb-3 flex items-center justify-start">
+                            <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-sm" xmlns="http://www.w3.org/2000/svg">
+                                <circle cx="50" cy="50" r="44" fill="#fff7ed" stroke="#fed7aa" stroke-width="2.5"/>
+                                <path d="M 50 20 C 65 20 72 28 72 45 C 72 65 50 78 50 78 C 50 78 28 65 28 45 C 28 28 35 20 50 20 Z" fill="#fff" stroke="#ea580c" stroke-width="3" stroke-linejoin="round"/>
+                                <path d="M 43 45 V 38 C 43 33 46 30 50 30 C 54 30 57 33 57 38 V 45" fill="none" stroke="#fb923c" stroke-width="3" stroke-linecap="round"/>
+                                <rect x="40" y="45" width="20" height="16" rx="4" fill="#fb923c"/>
+                                <circle cx="50" cy="52" r="2.5" fill="#fff"/>
+                            </svg>
+                        </div>
+                        <h2 class="text-2xl sm:text-4xl font-black text-orange-950 mb-4 sm:mb-6">申訴直通車</h2>
+                        <p class="text-base sm:text-lg text-orange-900/70 font-medium leading-relaxed mb-6 sm:mb-8">
+                            建設局設有公正嚴謹的調查機制，確保您的聲音被聽見，並全程保護當事人個資與隱私安全。
                         </p>
-                        <div class="space-y-6">
+                        <div class="space-y-4">
                             <div class="flex items-start">
-                                <div class="w-10 h-10 bg-green-100 text-green-600 rounded-lg flex items-center justify-center mr-4 mt-1"><i class="fas fa-user-shield"></i></div>
-                                <div><h5 class="font-black text-lg">全程保密承諾</h5><p class="text-gray-400 text-sm">保護姓名隱私，嚴禁任何形式報復</p></div>
+                                <div class="w-9 h-9 bg-emerald-100 text-emerald-600 rounded-lg flex items-center justify-center mr-3 mt-0.5 shrink-0"><i class="fas fa-user-lock"></i></div>
+                                <div><h5 class="font-black text-base text-gray-900">全程保密承諾</h5><p class="text-gray-400 text-xs sm:text-sm">嚴格保密申訴人資訊，絕不允許任何形式的報復行為</p></div>
                             </div>
                         </div>
                     </div>
-                    <div class="bg-orange-50 rounded-3xl p-10 text-center border-2 border-dashed border-orange-200">
-                        <h4 class="text-2xl font-black text-orange-900 mb-6">正式申訴受理窗口</h4>
-                        <a href="https://www.construction.taichung.gov.tw/27769/1458443/2832620/2832626/post" target="_blank" class="inline-block bg-orange-600 text-white px-12 py-5 rounded-2xl text-xl font-black hover:bg-orange-700 transition-all shadow-xl">
-                            立即前往
+                    <div class="bg-orange-50/70 rounded-2xl sm:rounded-3xl p-6 sm:p-10 text-center border border-orange-200">
+                        <h4 class="text-xl sm:text-2xl font-black text-orange-900 mb-6">正式申訴受理管道</h4>
+                        <a href="https://www.construction.taichung.gov.tw/27769/1458443/2832620/2832626/post" target="_blank" class="inline-block w-full sm:w-auto bg-orange-600 text-white px-8 py-4 rounded-xl text-base sm:text-lg font-black hover:bg-orange-700 transition-all shadow-lg">
+                            立即前往申訴專區
                         </a>
                     </div>
                 </div>
@@ -272,46 +448,76 @@
 
     </main>
 
-    <!-- 底部聯絡 -->
-    <section id="contact" class="px-6 pb-20 gsap-reveal">
-        <div class="max-w-6xl mx-auto bg-gradient-to-br from-orange-500 to-orange-700 rounded-[60px] p-12 md:p-24 text-center text-white shadow-2xl">
-            <h3 class="text-3xl md:text-5xl font-black mb-8 italic">「在這裡，您的感受會被重視。」</h3>
-            <p class="text-xl md:text-2xl opacity-90 mb-12 font-medium">無論困難多大，建設局始終站在您這邊。</p>
-            <div class="inline-block bg-white/20 backdrop-blur-md px-10 py-6 rounded-3xl border border-white/20">
-                <p class="text-sm font-black mb-2 tracking-widest opacity-80 uppercase">聯繫窗口</p>
-                <p class="text-3xl md:text-4xl font-black">請洽建設局人事室</p>
+    <section id="contact" class="px-4 sm:px-6 pb-24 sm:pb-36 pt-8 sm:pt-12 gsap-reveal max-w-7xl mx-auto">
+        <div class="bg-gradient-to-br from-orange-500 to-orange-700 rounded-3xl sm:rounded-[40px] p-10 sm:p-20 text-center text-white shadow-xl">
+            <h3 class="text-2xl sm:text-4xl font-black mb-4 sm:mb-6 italic">「在這裡，您的感受會被好好重視。」</h3>
+            <p class="text-base sm:text-xl opacity-90 font-medium mb-8">無論遇到何種困難，建設局始終陪伴在您身邊。</p>
+            <div class="inline-block bg-white/15 backdrop-blur-md px-6 sm:px-10 py-4 sm:py-6 rounded-2xl border border-white/20">
+                <p class="text-xs sm:text-sm font-bold mb-1 opacity-80 tracking-widest uppercase">諮詢專屬窗口</p>
+                <p class="text-xl sm:text-3xl font-black">請洽臺中市政府建設局人事室（分機 34700）</p>
             </div>
         </div>
     </section>
 
-    <footer class="py-12 text-center text-orange-900/40 font-bold">
-        <p>© 2026 臺中市政府建設局 - 同仁安心守護小站</p>
+    <footer class="py-8 text-center text-orange-900/50 text-xs sm:text-sm font-bold border-t border-orange-100">
+        <p>© 2026 臺中市政府建設局 - 同仁安心守護園地</p>
     </footer>
 
-    <!-- GSAP 動態載入腳本 -->
     <script>
-        window.addEventListener('load', () => {
-            gsap.registerPlugin(ScrollTrigger);
+        document.addEventListener('DOMContentLoaded', () => {
+            const menuBtn = document.getElementById('menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileLinks = document.querySelectorAll('.mobile-link');
 
-            const tl = gsap.timeline();
-            tl.from("#navbar", { y: -100, opacity: 0, duration: 0.8 })
-              .from("header", { y: 30, opacity: 0, duration: 0.8 }, "-=0.4");
+            if (menuBtn && mobileMenu) {
+                menuBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const isOpen = mobileMenu.classList.toggle('open');
+                    menuBtn.classList.toggle('open', isOpen);
+                    menuBtn.setAttribute('aria-expanded', isOpen);
+                });
 
-            const reveals = gsap.utils.toArray('.gsap-reveal');
-            reveals.forEach(el => {
-                gsap.fromTo(el, 
-                    { y: 30, opacity: 0 }, 
-                    { 
-                        y: 0, 
-                        opacity: 1, 
-                        duration: 0.8, 
-                        scrollTrigger: {
-                            trigger: el,
-                            start: "top 90%",
-                        }
+                mobileLinks.forEach(link => {
+                    link.addEventListener('click', () => {
+                        mobileMenu.classList.remove('open');
+                        menuBtn.classList.remove('open');
+                        menuBtn.setAttribute('aria-expanded', 'false');
+                    });
+                });
+
+                document.addEventListener('click', (e) => {
+                    if (!mobileMenu.contains(e.target) && !menuBtn.contains(e.target)) {
+                        mobileMenu.classList.remove('open');
+                        menuBtn.classList.remove('open');
+                        menuBtn.setAttribute('aria-expanded', 'false');
                     }
-                );
-            });
+                });
+            }
+
+            // 平滑滾動與淡入動畫
+            if (window.gsap && window.ScrollTrigger) {
+                gsap.registerPlugin(ScrollTrigger);
+
+                gsap.from("#navbar", { y: -60, opacity: 0, duration: 0.6, ease: "power2.out" });
+
+                const reveals = gsap.utils.toArray('.gsap-reveal');
+                reveals.forEach(el => {
+                    gsap.fromTo(el, 
+                        { y: 20, opacity: 0 }, 
+                        { 
+                            y: 0, 
+                            opacity: 1, 
+                            duration: 0.7, 
+                            ease: "power2.out",
+                            scrollTrigger: {
+                                trigger: el,
+                                start: "top 92%",
+                                toggleActions: "play none none none"
+                            }
+                        }
+                    );
+                });
+            }
         });
     </script>
 </body>
