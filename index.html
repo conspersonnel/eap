@@ -192,33 +192,19 @@
         </div>
     </nav>
 
-    <header class="relative pt-32 sm:pt-44 pb-16 sm:pb-28 px-4 sm:px-6 max-w-7xl mx-auto border-b border-orange-100/50 mb-6 sm:mb-12">
-        <div class="flex flex-col md:flex-row items-center justify-between gap-8 md:gap-12">
+    <header class="relative pt-28 sm:pt-44 pb-12 sm:pb-28 px-4 sm:px-6 max-w-7xl mx-auto border-b border-orange-100/50 mb-6 sm:mb-12">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 md:gap-12 items-center text-center md:text-left">
             
-            <!-- 主標題與引言 -->
-            <div class="w-full md:w-7/12 text-center md:text-left">
-                <span class="inline-flex items-center gap-2 px-4 py-1.5 bg-orange-100/80 text-orange-700 rounded-full font-black text-xs sm:text-sm mb-4 sm:mb-6 border border-orange-200">
+            <!-- 1. 安心標籤 -->
+            <div class="md:col-span-7 md:col-start-1 flex justify-center md:justify-start">
+                <span class="inline-flex items-center gap-2 px-4 py-1.5 bg-orange-100/80 text-orange-700 rounded-full font-black text-xs sm:text-sm border border-orange-200">
                     <i class="fas fa-shield-heart text-orange-500"></i> 建設局同仁專屬安心空間
                 </span>
-                <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-orange-950 leading-tight sm:leading-tight mb-4 sm:mb-6">
-                    您的感受，<br><span class="text-orange-500 underline decoration-orange-200 underline-offset-8">值得被好好傾聽。</span>
-                </h1>
-                <p class="text-base sm:text-xl text-orange-900/70 font-medium leading-relaxed max-w-2xl mx-auto md:mx-0 mb-6 sm:mb-8">
-                    在職場中遭遇性騷擾或霸凌時請記得：您並不孤單。<br class="hidden sm:inline">我們提供最安全的環境，隨時溫暖陪伴您。
-                </p>
-                <div class="flex flex-wrap gap-3 justify-center md:justify-start">
-                    <a href="#psychology" class="bg-orange-500 hover:bg-orange-600 text-white font-black px-6 py-3.5 rounded-2xl shadow-lg shadow-orange-500/20 transition-all flex items-center gap-2 text-sm sm:text-base">
-                        <i class="fas fa-hand-holding-heart"></i> 尋求協助
-                    </a>
-                    <a href="#appeal" class="bg-orange-50 hover:bg-orange-100 text-orange-800 font-bold px-6 py-3.5 rounded-2xl border border-orange-200 transition-all text-sm sm:text-base">
-                        瞭解申訴保障
-                    </a>
-                </div>
             </div>
 
-            <!-- 手繪溫暖風格向量插圖 -->
-            <div class="w-full md:w-5/12 flex justify-center items-center mt-4 md:mt-0">
-                <div class="relative w-full max-w-[320px] sm:max-w-[420px] aspect-square flex items-center justify-center p-2">
+            <!-- 2. 手繪溫暖風格向量插圖 (手機版緊接在安心標籤下方，且圖片調整為精緻大小) -->
+            <div class="md:col-span-5 md:col-start-8 md:row-span-4 md:row-start-1 flex justify-center items-center my-2 md:my-0">
+                <div class="relative w-full max-w-[210px] sm:max-w-[280px] md:max-w-[420px] aspect-square flex items-center justify-center p-1 sm:p-2">
                     
                     <svg viewBox="0 0 500 500" class="w-full h-full drop-shadow-md" xmlns="http://www.w3.org/2000/svg">
                         <defs>
@@ -273,6 +259,27 @@
                     </svg>
 
                 </div>
+            </div>
+
+            <!-- 3. 主標題 -->
+            <div class="md:col-span-7 md:col-start-1">
+                <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black text-orange-950 leading-tight sm:leading-tight mb-2 sm:mb-4">
+                    您的感受，<br><span class="text-orange-500 underline decoration-orange-200 underline-offset-8">值得被好好傾聽。</span>
+                </h1>
+            </div>
+
+            <!-- 4. 引言說明 -->
+            <div class="md:col-span-7 md:col-start-1">
+                <p class="text-base sm:text-xl text-orange-900/70 font-medium leading-relaxed max-w-2xl mx-auto md:mx-0 mb-4 sm:mb-6">
+                    在職場中遭遇性騷擾或霸凌時請記得：您並不孤單。<br class="hidden sm:inline">我們提供最安全的環境，隨時溫暖陪伴您。
+                </p>
+            </div>
+
+            <!-- 5. 按鈕區 -->
+            <div class="md:col-span-7 md:col-start-1 flex flex-wrap gap-3 justify-center md:justify-start">
+                <a href="#psychology" class="bg-orange-500 hover:bg-orange-600 text-white font-black px-6 py-3.5 rounded-2xl shadow-lg shadow-orange-500/20 transition-all flex items-center gap-2 text-sm sm:text-base">
+                    <i class="fas fa-hand-holding-heart"></i> 尋求協助
+                </a>
             </div>
 
         </div>
